@@ -1,12 +1,20 @@
 # Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check Value
 
-Paste **Title** into the VulDB title field. Paste from **Description** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email. Submit this English file. The Chinese file is the working copy.
+Paste **Title** into the VulDB title field. Paste from **Affected version** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email. Submit this English file. The Chinese file is the working copy.
 
 No installable upgrade package is included.
 
 ## Title
 
 Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check Value
+
+## Affected version
+
+Vendor: Ruijie
+Product: RG-EG105GW
+Version: EG_3.0(1)B11P55
+
+Taken from `etc/openwrt_release` on the tested image: ReyeeOS 1.55.1915, Release(08191501), `DISTRIB_REVISION=3.0(1)B11P55`, `DISTRIB_TARGET=ar71xx/eg105gw`. Only this version was tested. Earlier and later firmware was not compared.
 
 ## Description
 

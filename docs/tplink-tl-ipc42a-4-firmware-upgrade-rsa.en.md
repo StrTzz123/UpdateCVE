@@ -1,6 +1,6 @@
 # TP-Link TL-IPC42A-4 firmware upgrade skips RSA when language is not CN
 
-Paste **Title** into the VulDB title field. Paste from **Description** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email.
+Paste **Title** into the VulDB title field. Paste from **Affected version** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email.
 
 No installable upgrade package is included. The RSA public key material is omitted.
 
@@ -9,6 +9,14 @@ Chinese working copy: `tplink-tl-ipc42a-4-firmware-upgrade-rsa.zh.md`.
 ## Title
 
 TP-Link TL-IPC42A-4 1.0.16 Build 211227 Rel.60441n CWE-347 Improper Verification of Cryptographic Signature
+
+## Affected version
+
+Vendor: TP-Link
+Product: TL-IPC42A-4
+Version: 1.0.16 Build 211227 Rel.60441n
+
+The tested image also contains the model string `TL-IPC42A-4_6.0`. That string was not treated as a second firmware version. Only `1.0.16 Build 211227 Rel.60441n` was tested. Earlier and later firmware was not compared.
 
 ## Description
 

@@ -1,12 +1,20 @@
 # 锐捷 RG-EG105GW EG_3.0(1)B11P55 固件升级完整性问题（VulDB 投稿稿）
 
-投稿页是 <https://vuldb.com/?id.add>。表单收英文。Title 贴英文稿里那一行。Description 从英文稿的 Description 贴到 Verification，代码一起贴，审核员要对照函数才能过。Source 先空着。Credit 换成你的姓名和邮箱。厂商还没有联系过，描述里那句要留着，方便他们先找锐捷 PSIRT。
+投稿页是 <https://vuldb.com/?id.add>。表单收英文。Title 贴英文稿里那一行。Description 从英文稿的 Affected version 贴到 Verification，代码一起贴，审核员要对照函数才能过。Source 先空着。Credit 换成你的姓名和邮箱。厂商还没有联系过，描述里那句要留着，方便他们先找锐捷 PSIRT。
 
 本文件是中文工作稿。不附带可安装的升级包。
 
 ## 填进 Title 的英文
 
 Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check Value
+
+## 受影响版本
+
+厂商：Ruijie
+产品：RG-EG105GW
+版本：EG_3.0(1)B11P55
+
+取自被测镜像的 `etc/openwrt_release`：ReyeeOS 1.55.1915，Release(08191501)，`DISTRIB_REVISION=3.0(1)B11P55`，`DISTRIB_TARGET=ar71xx/eg105gw`。只测了这一版。更早和更高的固件没有对比。
 
 ## 描述在说什么
 

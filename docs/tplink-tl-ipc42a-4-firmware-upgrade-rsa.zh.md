@@ -1,12 +1,20 @@
 # TP-Link TL-IPC42A-4 语言不是 CN 时升级跳过 RSA（VulDB 投稿稿）
 
-投稿页是 <https://vuldb.com/?id.add>。表单用英文稿 `tplink-tl-ipc42a-4-firmware-upgrade-rsa.en.md`。Title 贴英文标题那一行。Description 从 Description 贴到 Verification。Source 先空着。Credit 换成你的姓名和邮箱。
+投稿页是 <https://vuldb.com/?id.add>。表单用英文稿 `tplink-tl-ipc42a-4-firmware-upgrade-rsa.en.md`。Title 贴英文标题那一行。Description 从英文稿的 Affected version 贴到 Verification。Source 先空着。Credit 换成你的姓名和邮箱。
 
 不附带可安装的升级包。RSA 公钥材料不放进报告。
 
 ## 填进 Title 的英文
 
 TP-Link TL-IPC42A-4 1.0.16 Build 211227 Rel.60441n CWE-347 Improper Verification of Cryptographic Signature
+
+## 受影响版本
+
+厂商：TP-Link
+产品：TL-IPC42A-4
+版本：1.0.16 Build 211227 Rel.60441n
+
+被测镜像里还有型号字符串 `TL-IPC42A-4_6.0`。它不另算一个固件版本。只测了 `1.0.16 Build 211227 Rel.60441n`。更早和更高的固件没有对比。
 
 ## 描述在说什么
 

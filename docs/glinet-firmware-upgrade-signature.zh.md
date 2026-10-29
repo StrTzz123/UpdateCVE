@@ -1,12 +1,22 @@
 # GL.iNet 三台本地升级不强制固件签名（VulDB 投稿稿）
 
-投稿页是 <https://vuldb.com/?id.add>。表单用英文稿 `glinet-firmware-upgrade-signature.en.md`。Title 贴英文标题那一行。Description 从 Description 贴到 Verification。Source 先空着。Credit 换成你的姓名和邮箱。
+投稿页是 <https://vuldb.com/?id.add>。表单用英文稿 `glinet-firmware-upgrade-signature.en.md`。Title 贴英文标题那一行。Description 从英文稿的 Affected version 贴到 Verification。Source 先空着。Credit 换成你的姓名和邮箱。
 
 这三台是同一个缺陷，合成一份交。不附带可安装的升级包。
 
 ## 填进 Title 的英文
 
 GL.iNet GL-AR300M16 4.3.25 / GL-MT300N-V2 4.3.18 / GL-XE300 4.3.25 CWE-347 Improper Verification of Cryptographic Signature
+
+## 受影响版本
+
+厂商：GL.iNet。版本取自被测镜像的 `/etc/glversion` 和 `/etc/openwrt_release`：
+
+- GL-AR300M16 4.3.25，OpenWrt 22.03.4 r20123-38ccc47687，`ath79/nand`
+- GL-MT300N-V2 4.3.18，OpenWrt 22.03.4 r20123-38ccc47687，`ramips/mt76x8`
+- GL-XE300 4.3.25，OpenWrt 22.03.4 r20123-38ccc47687，`ath79/nand`
+
+只测了这三版。更早和更高的固件没有对比。
 
 ## 描述在说什么
 

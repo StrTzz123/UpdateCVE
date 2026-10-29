@@ -1,6 +1,6 @@
 # GL.iNet GL-AR300M / GL-MT300N-V2 / GL-XE300 local upgrade does not require the firmware signature
 
-Paste **Title** into the VulDB title field. Paste from **Description** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email.
+Paste **Title** into the VulDB title field. Paste from **Affected version** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email.
 
 The three products share one defect. Submit them together. No installable upgrade package is included.
 
@@ -9,6 +9,18 @@ Chinese working copy: `glinet-firmware-upgrade-signature.zh.md`.
 ## Title
 
 GL.iNet GL-AR300M16 4.3.25 / GL-MT300N-V2 4.3.18 / GL-XE300 4.3.25 CWE-347 Improper Verification of Cryptographic Signature
+
+## Affected version
+
+Vendor: GL.iNet
+
+Versions read from `/etc/glversion` and `/etc/openwrt_release` on the tested images:
+
+- GL-AR300M16 4.3.25, OpenWrt 22.03.4 r20123-38ccc47687, `DISTRIB_TARGET=ath79/nand`
+- GL-MT300N-V2 4.3.18, OpenWrt 22.03.4 r20123-38ccc47687, `DISTRIB_TARGET=ramips/mt76x8`
+- GL-XE300 4.3.25, OpenWrt 22.03.4 r20123-38ccc47687, `DISTRIB_TARGET=ath79/nand`
+
+Only these three versions were tested. Earlier and later firmware was not compared.
 
 ## Description
 
