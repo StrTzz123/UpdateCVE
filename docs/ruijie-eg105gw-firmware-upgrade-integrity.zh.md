@@ -1,4 +1,4 @@
-# Vulnerability Report
+# 漏洞报告
 
 Ruijie EG105GW 本地固件升级的完整性检查与实际安装的固件不是同一份数据。
 
@@ -6,15 +6,15 @@ Ruijie EG105GW 本地固件升级的完整性检查与实际安装的固件不�
 
 如果收件人不是锐捷产品安全的对接人，请转发到 PSIRT，并告知发件人。联系方式见文末，发送前填上研究员姓名和邮箱。
 
-## Summary
+## 摘要
 
 锐捷 EG105GW 在 `ReyeeOS 1.55.1915`（`EG_3.0(1)B11P55, Release(08191501)`）上，把 `platform_check_image` 返回 0 当作可以安装固件。该检查只对 `*.md5` 点名的 tar 成员做 MD5。随后 `platform_do_upgrade_eap201` 不再读取这份清单，而是选中全包中唯一一个名字含 `.bin` 的成员，将其原始内容或 `rg-upgrade-crypto dec` 的输出写入备用固件分区，并修改 `bootpart`。
 
 因此检查可以返回成功，下次启动的固件却没有参加这次 MD5。网页本地升级需要管理会话。这不是未登录远程代码执行，也不是 MD5 算法算错。清单本身没有签名；本报告所报的缺陷是检查结论没有约束被安装的成员。
 
-Ruijie EG105GW running ReyeeOS 1.55.1915 (EG_3.0(1)B11P55) treats a successful `platform_check_image` as permission to install firmware. The check hashes only tar members named by an unsigned `*.md5` list. `platform_do_upgrade_eap201` never reads that list. It selects the single member whose name contains `.bin`, writes that member or its decrypted stream to the inactive firmware partition, and updates `bootpart`. The integrity gate can succeed while the firmware selected for the next boot was not covered by the gate. The local web upgrade requires an administrator session.
+英文版：`ruijie-eg105gw-firmware-upgrade-integrity.en.md`。
 
-## Product
+## 产品
 
 - 厂商：Ruijie Networks（锐捷）
 - 产品：RG-EG105GW
@@ -25,7 +25,7 @@ Ruijie EG105GW running ReyeeOS 1.55.1915 (EG_3.0(1)B11P55) treats a successful `
 
 同一份 `platform_do_upgrade` 的分支还列出 `eap101`、`eap202`、`eap201`、`eg105g`、`eac105`。这些型号没有单独取样，不在本次确认范围内。
 
-## Tested Version
+## 已测试版本
 
 来自 `etc/openwrt_release` 与 `etc/openwrt_version`：
 
@@ -36,7 +36,7 @@ Ruijie EG105GW running ReyeeOS 1.55.1915 (EG_3.0(1)B11P55) treats a successful `
 
 `EG_3.0(1)B11P55` 之后的版本没有做脚本对比。更高版本是否仍包含这段逻辑，需要厂商确认。
 
-## Severity
+## 严重性
 
 | 项 | 评估 |
 | --- | --- |
@@ -51,7 +51,7 @@ Ruijie EG105GW running ReyeeOS 1.55.1915 (EG_3.0(1)B11P55) treats a successful `
 
 严重性依据：通过检查的数据与被写入、被设为下次启动的数据可以不是同一成员。调用者已经能打开升级功能，但这道检查是产品放在刷写前面的完整性控制。控制没有覆盖被安装的固件，所以失效。只把 `.bin` 补进清单并不能恢复厂商认证，因为清单没有签名；该事实另记，不并入这一条的利用前提。
 
-## Details
+## 细节
 
 本地升级的文件先保存为 `/tmp/firmware.img`。确认升级时，`usr/lib/lua/luci/modules/system.lua` 的 `upgradeConfirm` 在非全网升级时执行 `/sbin/sysupgrade`，不带 `-F`。
 
@@ -79,7 +79,7 @@ local bin=$(tar -ztf $image 2>/dev/null | grep -F .bin)
 
 `isEstAll` 为真时，确认阶段改为 `rg_tipc_client_upgrade upgrade_req`。该程序未分析，不在本条范围内。
 
-## Analysis
+## 分析
 
 以下代码均来自上述根文件系统。`common.sh` 的注释原文为 GBK，此处按 GBK 解码。
 
@@ -357,7 +357,7 @@ if ( a4 != 0 ) {
 
 同一个成员既在清单中、又是唯一含 `.bin` 的名字时，MD5 覆盖的是归档里的原始字节。前 4 字节不是 `27051956` 时，分区中是这些字节的解密输出。名字不在清单中时，不存在这层对应。
 
-## PoC
+## 复现
 
 本报告不附带可安装的升级包，也不给出包内成员的构造方法。厂商可以用下面的只读步骤复核选择规则不一致。步骤在已解出的根文件系统上完成，不需要刷写设备。
 
@@ -370,7 +370,7 @@ if ( a4 != 0 ) {
 
 预期观察：存在一种包状态，使第 3 步的函数返回 0，同时第 4 步选中的成员不在第 3 步计算过的名字中。设备仍会因为第 5 步而进入刷写。未在实机上执行升级，所以没有串口或分区转储作为运行时证据。
 
-## Impact
+## 影响
 
 已登录管理接口、或已能执行 `/sbin/sysupgrade` 的调用者，可以让完整性检查返回成功，同时使设备把没有参加这次 MD5 的固件写入备用分区并切换 `bootpart`。下次启动运行的是这次写入的系统。影响是设备操作系统被换成检查没有覆盖的镜像，从而影响该设备上的保密性、完整性和可用性。
 
@@ -378,11 +378,11 @@ if ( a4 != 0 ) {
 
 尚未在设备上刷写。脚本可以确定分区写入和 `bootpart` 修改；引导程序是否拒绝无法启动的镜像，没有实测。数据集中的锐捷文件是设备固件，不是厂商升级 tar，出厂包的 `*.md5` 实际点名没有测量。代码不要求被写入成员出现在清单中。
 
-### Attack scenario
+### 攻击场景
 
 管理员会话调用本地升级。设备先运行 `default_check_pkg`。清单里被点名的成员与清单上的 MD5 一致，函数返回 0，`sysupgrade` 继续。写入阶段按另一个文件名规则选择含 `.bin` 的成员。该成员可以不在清单内。设备把该成员（或它的解密输出）写入备用槽并修改 `bootpart`。设备重启后运行的系统不是这次 MD5 覆盖的那些文件。
 
-## Remediation
+## 修复建议
 
 以下是建议，厂商可以采用更合适的修法。
 
@@ -393,7 +393,7 @@ if ( a4 != 0 ) {
 
 在修复发布前，把本地升级限制在受信任的管理网络内，不能代替上述代码修改。
 
-## References
+## 参考
 
 - CWE-354 Improper Validation of Integrity Check Value。完整性校验值没有约束最终使用的数据。
 - 本样本版本早于下列已公开问题，且缺陷不同。不要把本条并入这些编号。
@@ -404,18 +404,18 @@ if ( a4 != 0 ) {
 
 检索上述来源时，没有找到描述本缺陷的 CVE。没检索到不等于不存在未公开编号或仅登记在其他库中的报告。
 
-## Credit
+## 致谢
 
 - 研究员：[姓名]
 - 方式：对 `Ruijie_EG105GW.bin` 解出的根文件系统做静态分析，并对 `rg-upgrade-crypto` 做反编译。未使用专门的漏洞扫描器作为发现来源。
 
-## Contact
+## 联系
 
 - 报告人邮箱：[email]
 - 建议厂商入口：锐捷 PSIRT。公告索引见上一节的安全公告页面。发送前向厂商确认当前收件地址。
 - 若收件人不是对接人，请回复正确联系人，不要公开本报告。
 
-## Disclosure Policy
+## 披露政策
 
 采用协调披露。报告先只发给厂商。公开条件是厂商发布修复，或自首次送达起满 90 天，以先到者为准。若厂商说明需要更长时间做出可用的修复，可以协商延长，一次延长建议不超过 30 天。
 
@@ -425,7 +425,7 @@ if ( a4 != 0 ) {
 
 计划公开日：2027-01-27（自 2026-10-29 起 90 天）。尚未发送给厂商。实际起算日以首次送达厂商之日为准，送达后应改写本节日期。
 
-## Timeline
+## 时间线
 
 | 日期 | 事件 |
 | --- | --- |
@@ -436,7 +436,7 @@ if ( a4 != 0 ) {
 | 2027-01-27 | 计划公开日。若送达日晚于 2026-10-29，公开日相应后移 90 天 |
 |  | 若届时未修复，详细材料再延 30 天，并通知厂商 |
 
-## Embargoed notification
+## 保密通知稿
 
 下面是按协调披露通知改写的发送稿。填好姓名、邮箱和实际送达日期后再发。在公开日之前保持机密。
 
@@ -458,15 +458,15 @@ Medium，研究员估算 `CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H`，6.8。
 
 ### Proof of Concept
 
-见本报告 PoC 一节。只读对照 `default_check_pkg` 与 `platform_do_upgrade_eap201`。不附带升级包。
+见本报告「复现」一节。只读对照 `default_check_pkg` 与 `platform_do_upgrade_eap201`。不附带升级包。
 
 ### Remediation and Mitigation
 
-见本报告 Remediation 一节。修复版本和补丁链接由厂商填写。
+见本报告「修复建议」一节。修复版本和补丁链接由厂商填写。
 
 ### Further Analysis
 
-见本报告 Analysis 一节。未观察到在野利用。该结论只覆盖这次静态分析，不是在野监测结果。
+见本报告「分析」一节。未观察到在野利用。该结论只覆盖这次静态分析，不是在野监测结果。
 
 ### Timeline
 
@@ -480,9 +480,9 @@ __Date to be disclosed__：首次送达后 90 天
 
 ---
 
-## Short form
+## 简表
 
-Issue description
+问题描述
 
 - 发现了什么：升级检查通过的 tar 成员和实际写入并切换启动的 `.bin` 成员不是同一选择规则。
 - 影响谁：安装了所述版本、并允许已认证管理员做本地升级的 RG-EG105GW。
@@ -490,16 +490,16 @@ Issue description
 - 为什么是问题：`sysupgrade` 用前者的返回值决定是否安装，后者安装的是另一组成员。
 - 如何触发：管理会话执行本地升级。检查只哈希清单点名的成员；写入函数另选含 `.bin` 的成员。构造细节不写入本短表。
 
-Affected area
+影响范围
 
 - 产品与版本：RG-EG105GW，`ReyeeOS 1.55.1915` / `EG_3.0(1)B11P55`
 - 入口：`/cgi-bin/luci/api/upload` 上传，`upgradeConfirm` 调用 `/sbin/sysupgrade`
 - 认证：要管理会话
 
-Proof of concept
+复现
 
-对照 PoC 一节的 6 个只读步骤。
+对照「复现」一节的 6 个只读步骤。
 
-Recommendation
+建议
 
 写入前把选中的成员绑定到已经通过的摘要，并对清单做厂商签名。验证或刷写失败时不要修改 `bootpart`。
