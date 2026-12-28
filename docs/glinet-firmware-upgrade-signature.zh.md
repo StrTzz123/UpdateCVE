@@ -1,14 +1,73 @@
-# GL.iNet 三台本地升级不强制固件签名（VulDB 投稿稿）
+# GL.iNet （三个型号） · 固件更新报告
 
-投稿页是 <https://vuldb.com/?id.add>。表单用英文稿 `glinet-firmware-upgrade-signature.en.md`。Title 贴英文标题那一行。Description 从英文稿的 Affected version 贴到 Verification。Source 先空着。Credit 换成你的姓名和邮箱。
+[英文稿](glinet-firmware-upgrade-signature.en.md)  ·  [VulDB 申报表](https://vuldb.com/vuln/add)  ·  UC-002  ·  中文工作稿
 
-这三台是同一个缺陷，合成一份交。不附带可安装的升级包。
+## 表单字段
 
-## 填进 Title 的英文
+| 字段 | 内容 |
+| --- | --- |
+| Vendor | GL.iNet |
+| Product | GL-AR300M16 / GL-MT300N-V2 / GL-XE300 |
+| Version or Commit | 4.3.25 / 4.3.18 / 4.3.25 |
+| Vulnerability Class | Improper Verification of Cryptographic Signature |
+
+**型号与版本对应表**
+
+| 型号 | 固件版本 |
+| --- | --- |
+| GL-AR300M16 | 4.3.25 |
+| GL-MT300N-V2 | 4.3.18 |
+| GL-XE300 | 4.3.25 |
+
+原稿分类为 CWE-347。各字段分别填写，类别栏只填类别名称。 三个型号与版本按相同顺序排列，具体对应关系见正文。
+
+## 中文正文
+
+本节供核对。填表时使用英文稿的 Description 正文。
+
+```text
+GL-AR300M16 固件 4.3.25、GL-MT300N-V2 固件 4.3.18、GL-XE300 固件 4.3.25（都是 OpenWrt 22.03.4）的本地升级，可以装上 usign 没有接受的镜像。
+
+usr/lib/oui-httpd/rpc/upgrade.so 里的 check_firmware_local() 会跑 usign -V -p /etc/key-build.pub。输出不是 0 时，它把错误码记成 9，函数本身仍返回 0。同文件的 upgrade_local() 不读这个错误码，直接对 /tmp/firmware.img 执行 /sbin/sysupgrade，不带 -F。
+
+/sbin/sysupgrade 在 /usr/libexec/validate_firmware_image 报 valid 为 1 时接受镜像。该脚本调用 fwtool_check_signature()。这三份镜像都没有 /usr/bin/ucert，REQUIRE_IMAGE_SIGNATURE 也没有被设成 1，所以跑不了 ucert 时该函数返回 0。三台的 platform_check_image() 都是直接 return 0。REQUIRE_IMAGE_METADATA=1，fwtool 元数据缺失或机型不匹配仍然会失败。元数据尾部没有被签名，因为签名检查在这之前已经返回成功。
+
+通过之后写入整份文件：
+
+- GL-AR300M（glinet,gl-ar300m-nand / glinet,gl-ar300m-nor）：uImage 魔数 27051956 走 default_do_upgrade（get_image | mtd write）。其他文件走 nand_do_upgrade。
+- GL-MT300N-V2（glinet,gl-mt300n-v2）：default_do_upgrade 写整份文件。
+- GL-XE300（glinet,gl-xe300）：platform_do_upgrade() 没有这个板名，落到 nand_do_upgrade。
+
+get_image() 是 cat 或 zcat，不会去掉 fwtool 尾部。入口是管理员升级接口。这不是未登录远程代码执行。评分只用研究员估算：CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H（6.8）。
+
+只做了这三份解包镜像的静态分析,并对 GL-AR300M16 4.3.25 做了 QEMU 全系统仿真复核:在设备真实 rootfs(大端 MIPS、OpenWrt 22.03.4)与真实 shell 脚本上,对未签名镜像执行 `fwtool_check_signature` 与 `platform_check_image` 均返回 0,与上述静态结论一致。没有在实机刷写。更高版本没有对比。
+
+GL-AR300M16 和 GL-XE300 的 upgrade.so SHA-256 前缀同为 4fb40666b4fadf12。GL-MT300N-V2 是 f0200172a497d649，命令字符串相同。
+
+修复：把 REQUIRE_IMAGE_SIGNATURE 设为 1，让真正执行刷写的路径调用签名检查，并且 usign 失败时不要执行 sysupgrade。
+
+已联系厂商，截至本稿更新时尚未收到回复。公开之前请先与 GL.iNet 协调。
+```
+
+## 提交前核对
+
+- 原稿记载暂无 CVE 编号，且未向其他编号机构申请。勾选申请选项前请复核两项状态。
+- 每次只提交一个问题。核对正文是否含有足够的证明材料，或在链接栏填写已获准公开且无需登录的披露地址。
+- 链接栏可留空。请勿填写私人邮箱、内部仓库地址或其他不能公开的信息。
+
+---
+
+## 内部附件
+
+保留原始版本记录、证据和核对资料。请勿整段粘贴到网页。
+
+本稿把三个型号列在同一报告中。提交前核对是否为同一问题。不附带可安装的升级包。
+
+### 原稿标题
 
 GL.iNet GL-AR300M16 4.3.25 / GL-MT300N-V2 4.3.18 / GL-XE300 4.3.25 CWE-347 Improper Verification of Cryptographic Signature
 
-## 受影响版本
+### 版本记录
 
 厂商：GL.iNet。版本取自被测镜像的 `/etc/glversion` 和 `/etc/openwrt_release`：
 
@@ -17,30 +76,6 @@ GL.iNet GL-AR300M16 4.3.25 / GL-MT300N-V2 4.3.18 / GL-XE300 4.3.25 CWE-347 Impro
 - GL-XE300 4.3.25，OpenWrt 22.03.4 r20123-38ccc47687，`ath79/nand`
 
 只测了这三版。更早和更高的固件没有对比。
-
-## 描述在说什么
-
-GL-AR300M16 固件 4.3.25、GL-MT300N-V2 固件 4.3.18、GL-XE300 固件 4.3.25（都是 OpenWrt 22.03.4）的本地升级，可以装上 `usign` 没有接受的镜像。
-
-`usr/lib/oui-httpd/rpc/upgrade.so` 里的 `check_firmware_local()` 会跑 `usign -V -p /etc/key-build.pub`。输出不是 `0` 时，它把错误码记成 9，函数本身仍返回 0。同文件的 `upgrade_local()` 不读这个错误码，直接对 `/tmp/firmware.img` 执行 `/sbin/sysupgrade`，不带 `-F`。
-
-`/sbin/sysupgrade` 在 `/usr/libexec/validate_firmware_image` 报 `valid` 为 1 时接受镜像。该脚本调用 `fwtool_check_signature()`。这三份镜像都没有 `/usr/bin/ucert`，`REQUIRE_IMAGE_SIGNATURE` 也没有被设成 1，所以跑不了 `ucert` 时该函数返回 0。三台的 `platform_check_image()` 都是直接 `return 0`。`REQUIRE_IMAGE_METADATA=1`，fwtool 元数据缺失或机型不匹配仍然会失败。元数据尾部没有被签名，因为签名检查在这之前已经返回成功。
-
-通过之后写入整份文件：
-
-- GL-AR300M（`glinet,gl-ar300m-nand` / `glinet,gl-ar300m-nor`）：uImage 魔数 `27051956` 走 `default_do_upgrade`（`get_image | mtd write`）。其他文件走 `nand_do_upgrade`。
-- GL-MT300N-V2（`glinet,gl-mt300n-v2`）：`default_do_upgrade` 写整份文件。
-- GL-XE300（`glinet,gl-xe300`）：`platform_do_upgrade()` 没有这个板名，落到 `nand_do_upgrade`。
-
-`get_image()` 是 `cat` 或 `zcat`，不会去掉 fwtool 尾部。入口是管理员升级接口。这不是未登录远程代码执行。评分只用研究员估算：`CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H`（6.8）。
-
-只做了这三份解包镜像的静态分析。没有刷机。更高版本没有对比。没有 CVE 编号。没有向其他 CNA 提交过。还没有联系厂商。公开之前请先与 GL.iNet 协调。
-
-GL-AR300M16 和 GL-XE300 的 `upgrade.so` SHA-256 前缀同为 `4fb40666b4fadf12`。GL-MT300N-V2 是 `f0200172a497d649`，命令字符串相同。
-
-修复：把 `REQUIRE_IMAGE_SIGNATURE` 设为 1，让真正执行刷写的路径调用签名检查，并且 `usign` 失败时不要执行 `sysupgrade`。
-
-署名：[姓名]，[邮箱]。
 
 ## 证据
 

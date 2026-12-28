@@ -1,16 +1,64 @@
-# Linksys EA3500 1.1.40.162464 OTA download disables TLS verification and checks only a cksum
+# Linksys EA3500 — Firmware update report
 
-Paste **Title** into the VulDB title field. Paste from **Affected version** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email.
+[VulDB submission form](https://vuldb.com/vuln/add)  ·  [中文工作稿](linksys-ea3500-firmware-upgrade-download-tls.zh.md)  ·  UC-003
+
+## Form fields
+
+| Field | Value |
+| --- | --- |
+| Vendor | Linksys |
+| Product | EA3500 |
+| Version or Commit | 1.1.40.162464 |
+| Vulnerability Class | Improper Certificate Validation |
+
+The original report cites CWE-295. Enter the four values separately. Use only the class name in the vulnerability class field.
+
+## Description
+
+Copy only the plain text inside the block below after completing the checks in this document.
+
+```text
+The OTA implementation of Linksys EA3500 firmware 1.1.40.162464 is in fwupd. JNAP StartFirmwareUpdate (sub_15400) calls FwUpdChecker::check (sub_19CA0), which queries the update server over SOAP/XML with CA path /etc/certs/root. The response parser (sub_19A0C / sub_188A8) extracts UUID, Version, Revision, ReleaseDate, DownloadURI, and Checksum, and checks whether the DownloadURI filename contains .img.
+
+CURLOPT_SSL_VERIFYPEER=0 on the download disables TLS certificate verification. After the download, verify_linksys_header does only two things: it reads the last 256 bytes at FILE_LENGTH-256 and requires the .LINKSYS. magic; then it computes cksum over the first FILE_LENGTH-256 bytes and compares it with the trailer field. On success the image is flashed; on failure the completion callback reports ERROR: Verifying image.
+
+fwupd has no MD5/SHA symbols in its import table (imports_query is empty). The server-provided Checksum is parsed, printed, and stored in the job object, but the download thread does not use it for a local check. sign_type and signer in verify_linksys_header are extracted with cut and never used in a decision.
+
+As a result, an attacker who can intercept the download connection can return an arbitrary .img, append a 256-byte .LINKSYS. trailer with a self-computed cksum, and have the device flash it after verify_linksys_header passes. Because SSL_VERIFYPEER=0, HTTPS does not help; if DownloadURI is HTTP, there is no TLS at all.
+
+The .SSA package on the website is a different layer: it is an inner old-format image (trailer at len-655) plus a 399-byte Cisco/Viper outer signature block. Stripping the 399 bytes leaves an inner image whose trailer is exactly at len-256, with magic and cksum (E8B3A7CB) passing. But the OTA code checks for .img in DownloadURI; the device does not download or verify this .SSA wrapper. The 399-byte outer signature is not in the OTA call chain, and the root filesystem contains no parser for it. This explains why feeding the whole .SSA to verify_linksys fails while official OTA still works.
+
+This report does not claim a pre-authentication Web entry. The prerequisite is the ability to intercept the download between the device and the update server (same LAN, DNS, upstream route, or an HTTP update URL). No device was flashed and no dynamic MITM test was performed.
+
+Static analysis and decompilation covered fwupd, service_autofwup.sh, and the .SSA container only, and the finding was additionally reproduced in QEMU full-system emulation: on the device's real rootfs, the real `verify_linksys_header` returns 0 for a crafted non-Linksys image (self-consistent trailer magic + cksum are accepted). Later firmware was not compared.
+
+Researcher estimate, for scoring only: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H (8.1), assuming the attacker is on the download path. If interception is LAN-only, use AV:A (7.5).
+
+Countermeasure: enable CURLOPT_SSL_VERIFYPEER and CURLOPT_SSL_VERIFYHOST in the download thread; verify a real signature over the downloaded .img, not a cksum; bind the server Checksum to the bytes actually written; do not read sign_type/signer without acting on them.
+
+We contacted the vendor and have not yet received a response. Please coordinate with Linksys PSIRT before publication.
+```
+
+## Before submission
+
+- The draft records no assigned CVE and no previous request to another CNA. Recheck both before selecting Request a CVE.
+- File one issue per submission. Verify that the description contains supporting evidence or provide an approved, publicly accessible disclosure link.
+- The link field may be left blank when evidence is included. Keep personal contact details and private repository links out of the form.
+- The original code excerpt is in the internal appendix.
+
+---
+
+## Internal appendix
+
+Original version records and supporting material for internal review. Keep this appendix separate from the form text.
 
 No installable upgrade package is included. Signature and public-key material is omitted.
 
-Chinese working copy: `linksys-ea3500-firmware-upgrade-download-tls.zh.md`.
-
-## Title
+### Original report title
 
 Linksys EA3500 1.1.40.162464 CWE-295 Improper Certificate Validation
 
-## Affected version
+### Version records
 
 Vendor: Linksys
 Product: EA3500
@@ -18,9 +66,7 @@ Version: 1.1.40.162464
 
 Tested image: `FW_EA3500_1.1.40.162464_prod.SSA` (20,269,091 bytes, md5 `1cad864b59db18fc39e3173cec8dde98`), from the vendor zip `00362_FW_EA3500_1.1.40.162464_prod.zip` (19,560,830 bytes, md5 `14279e52b66b4f36262a65fce2737011`). Only this version was tested. Earlier and later firmware was not compared.
 
-## Description
-
-The OTA implementation of Linksys EA3500 firmware `1.1.40.162464` is in `fwupd`. JNAP `StartFirmwareUpdate` (`sub_15400`) calls `FwUpdChecker::check` (`sub_19CA0`), which queries the update server over SOAP/XML with CA path `/etc/certs/root`. The response parser (`sub_19A0C` / `sub_188A8`) extracts `UUID`, `Version`, `Revision`, `ReleaseDate`, `DownloadURI`, and `Checksum`, and checks whether the `DownloadURI` filename contains `.img`.
+### Excerpt from the original report
 
 `FwUpdDownloader::perform` (`sub_1A288`) builds the local full path and creates a download job; `RealDownloadManager::addJob` (`sub_1BD0C`) goes through `sub_1B804` and starts the `start_routine` thread (`0x1B19C`). In that thread:
 
@@ -34,24 +80,6 @@ snprintf(cmd, "%s %s > /dev/null",
          "/etc/init.d/service_autofwup.sh verify_linksys", path);
 system(cmd);
 ```
-
-`CURLOPT_SSL_VERIFYPEER=0` on the download disables TLS certificate verification. After the download, `verify_linksys_header` does only two things: it reads the last 256 bytes at `FILE_LENGTH-256` and requires the `.LINKSYS.` magic; then it computes `cksum` over the first `FILE_LENGTH-256` bytes and compares it with the trailer field. On success the image is flashed; on failure the completion callback reports `ERROR: Verifying image`.
-
-`fwupd` has no MD5/SHA symbols in its import table (`imports_query` is empty). The server-provided `Checksum` is parsed, printed, and stored in the job object, but the download thread does not use it for a local check. `sign_type` and `signer` in `verify_linksys_header` are extracted with `cut` and never used in a decision.
-
-As a result, an attacker who can intercept the download connection can return an arbitrary `.img`, append a 256-byte `.LINKSYS.` trailer with a self-computed cksum, and have the device flash it after `verify_linksys_header` passes. Because `SSL_VERIFYPEER=0`, HTTPS does not help; if `DownloadURI` is HTTP, there is no TLS at all.
-
-The `.SSA` package on the website is a different layer: it is an inner old-format image (trailer at `len-655`) plus a 399-byte Cisco/Viper outer signature block. Stripping the 399 bytes leaves an inner image whose trailer is exactly at `len-256`, with magic and cksum (E8B3A7CB) passing. But the OTA code checks for `.img` in `DownloadURI`; the device does not download or verify this `.SSA` wrapper. The 399-byte outer signature is not in the OTA call chain, and the root filesystem contains no parser for it. This explains why feeding the whole `.SSA` to `verify_linksys` fails while official OTA still works.
-
-This report does not claim a pre-authentication Web entry. The prerequisite is the ability to intercept the download between the device and the update server (same LAN, DNS, upstream route, or an HTTP update URL). No device was flashed and no dynamic MITM test was performed.
-
-Static analysis and decompilation covered `fwupd`, `service_autofwup.sh`, and the `.SSA` container only. Later firmware was not compared. No CVE is assigned. No other CNA has been asked. The vendor has not been contacted. Please coordinate with Linksys PSIRT before publication.
-
-Researcher estimate, for scoring only: `CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H` (8.1), assuming the attacker is on the download path. If interception is LAN-only, use `AV:A` (7.5).
-
-Countermeasure: enable `CURLOPT_SSL_VERIFYPEER` and `CURLOPT_SSL_VERIFYHOST` in the download thread; verify a real signature over the downloaded `.img`, not a cksum; bind the server `Checksum` to the bytes actually written; do not read `sign_type`/`signer` without acting on them.
-
-Credit: [name], [email].
 
 ## Evidence
 

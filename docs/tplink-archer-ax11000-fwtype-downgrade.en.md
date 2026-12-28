@@ -1,42 +1,68 @@
-# TP-Link Archer AX11000 v1 1.0.5 P2 uses the fw-type field to downgrade RSA to MD5
+# TP-Link Archer AX11000 v1 — Firmware update report
 
-Paste **Title** into the VulDB title field. Paste from **Affected version** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email.
+[VulDB submission form](https://vuldb.com/vuln/add)  ·  [中文工作稿](tplink-archer-ax11000-fwtype-downgrade.zh.md)  ·  UC-005
+
+## Form fields
+
+| Field | Value |
+| --- | --- |
+| Vendor | TP-Link |
+| Product | Archer AX11000 v1 |
+| Version or Commit | 1.0.5 P2 (20200216 rel72186) |
+| Vulnerability Class | Improper Verification of Cryptographic Signature |
+
+The original report cites CWE-347. Enter the four values separately. Use only the class name in the vulnerability class field.
+
+## Description
+
+Copy only the plain text inside the block below after completing the checks in this document.
+
+```text
+The upgrade verifier on TP-Link Archer AX11000 v1 is nvrammanager. /sbin/sysupgrade runs nvrammanager -c $ARGV for the check and platform_do_upgrade runs nvrammanager -u $@ for the write. The two paths enter sub_172BC (check) and sub_17050 (upgrade), which have the same structure: they read the fw-type string at file offset 0x14, then look it up in table off_302EC to choose a verifier.
+
+The table has one entry: "Cloud" / mode 2 / RSA function sub_16F88. If fw-type is not "Cloud", the lookup misses, dword_302E8 is set to 1, and the MD5 channel runs. The MD5 channel saves the 16-byte digest at 0x04..0x14, replaces that region with the hardcoded magic [literal omitted], and computes [literal omitted] for comparison with the saved value. The magic is in the binary and is not a secret; an attacker can compute it.
+
+The RSA path itself is correct. sub_16F88 backs up and zeroes the 128-byte signature area at 0x130, computes MD5 over file[0x14:] into a 16-byte digest, and calls sub_1843C to verify it with the embedded RSA1 PUBLICKEYBLOB (base64 at 0x3021C, RSA-1024/e=65537, PKCS#1 v1.5). The official sample verifies locally. But this path is selected only when fw-type is exactly "Cloud".
+
+An attacker changes fw-type:Cloud to any other value (for example fw-type:Xloud), zeroes the 128-byte signature area at 0x130, recomputes MD5 with the magic rule and writes the digest back to 0x04..0x14, keeps the support-list at 0x1014 valid for the target model, and both nvrammanager -c and -u take the MD5 channel and write the image. The sub_12FCC support-list/soft-version check is a plaintext comparison with no signature fallback.
+
+This report does not claim a pre-authentication entry. The upload requires an authenticated Web/cloud session; the report only shows that the authenticated verifier can be downgraded by the input itself. No device was flashed.
+
+Static analysis and decompilation covered nvrammanager, /sbin/sysupgrade, and lib/upgrade/platform.sh, the RSA signature on the official sample was reproduced locally, and the finding was additionally reproduced in QEMU full-system emulation: the real `nvrammanager -c` returns 0 for an image whose fw-type was changed to Xloud with the MD5 recomputed (it prints "md5 verify ok!" and takes the MD5 channel, bypassing RSA). Later firmware was not compared.
+
+Researcher estimate, for scoring only: CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H (6.8), assuming the management interface is on the local network and the caller already has an administrator session.
+
+Countermeasure: do not let the input select the verifier; require RSA for every fw-type value; remove the MD5 compatibility channel or demote it to a pre-check with RSA always enforced; verify before parsing or trusting fw-type; remove the hardcoded magic; cover support-list/soft-version by the signature or a separate signed manifest.
+
+We contacted the vendor and have not yet received a response. Please coordinate with TP-Link PSIRT before publication.
+```
+
+## Before submission
+
+- The draft records no assigned CVE and no previous request to another CNA. Recheck both before selecting Request a CVE.
+- File one issue per submission. Verify that the description contains supporting evidence or provide an approved, publicly accessible disclosure link.
+- The link field may be left blank when evidence is included. Keep personal contact details and private repository links out of the form.
+- Some values are redacted in the description. Retain the redactions. Keep the appendix private.
+
+---
+
+## Internal appendix
+
+Original version records and supporting material for internal review. Keep this appendix separate from the form text.
 
 No installable upgrade package is included. RSA public-key material is omitted.
 
-Chinese working copy: `tplink-archer-ax11000-fwtype-downgrade.zh.md`.
-
-## Title
+### Original report title
 
 TP-Link Archer AX11000 v1 1.0.5 Build 20200216 Rel.72186 CWE-347 Improper Verification of Cryptographic Signature
 
-## Affected version
+### Version records
 
 Vendor: TP-Link
 Product: Archer AX11000 v1
 Version: 1.0.5 P2 (20200216 rel72186)
 
 Tested image: `ax11000v1-up-ver1-0-5-P2[20200216-rel72186]_sign_2020-02-17_09.05.56.bin` (41,292,224 bytes, md5 `bf12ce61a48394a2de4c4787511af4c9`), from the vendor zip `00245_Archer_AX11000_US__V1_200216.zip` (35,668,771 bytes, md5 `b81cc45978dae73b7d612e77f79d0b18`). Only this version was tested. Earlier and later firmware was not compared.
-
-## Description
-
-The upgrade verifier on TP-Link Archer AX11000 v1 is `nvrammanager`. `/sbin/sysupgrade` runs `nvrammanager -c $ARGV` for the check and `platform_do_upgrade` runs `nvrammanager -u $@` for the write. The two paths enter `sub_172BC` (check) and `sub_17050` (upgrade), which have the same structure: they read the `fw-type` string at file offset `0x14`, then look it up in table `off_302EC` to choose a verifier.
-
-The table has one entry: `"Cloud"` / mode 2 / RSA function `sub_16F88`. If `fw-type` is not `"Cloud"`, the lookup misses, `dword_302E8` is set to 1, and the MD5 channel runs. The MD5 channel saves the 16-byte digest at `0x04..0x14`, replaces that region with the hardcoded magic `7a2b15ed9b98596de504ab44ac2a9f4e`, and computes `MD5(file[4:len])` for comparison with the saved value. The magic is in the binary and is not a secret; an attacker can compute it.
-
-The RSA path itself is correct. `sub_16F88` backs up and zeroes the 128-byte signature area at `0x130`, computes MD5 over `file[0x14:]` into a 16-byte digest, and calls `sub_1843C` to verify it with the embedded `RSA1` PUBLICKEYBLOB (base64 at `0x3021C`, RSA-1024/e=65537, PKCS#1 v1.5). The official sample verifies locally. But this path is selected only when `fw-type` is exactly `"Cloud"`.
-
-An attacker changes `fw-type:Cloud` to any other value (for example `fw-type:Xloud`), zeroes the 128-byte signature area at `0x130`, recomputes MD5 with the magic rule and writes the digest back to `0x04..0x14`, keeps the support-list at `0x1014` valid for the target model, and both `nvrammanager -c` and `-u` take the MD5 channel and write the image. The `sub_12FCC` support-list/soft-version check is a plaintext comparison with no signature fallback.
-
-This report does not claim a pre-authentication entry. The upload requires an authenticated Web/cloud session; the report only shows that the authenticated verifier can be downgraded by the input itself. No device was flashed.
-
-Static analysis and decompilation covered `nvrammanager`, `/sbin/sysupgrade`, and `lib/upgrade/platform.sh`, and the RSA signature on the official sample was reproduced locally. Later firmware was not compared. No CVE is assigned. No other CNA has been asked. The vendor has not been contacted. Please coordinate with TP-Link PSIRT before publication.
-
-Researcher estimate, for scoring only: `CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H` (6.8), assuming the management interface is on the local network and the caller already has an administrator session.
-
-Countermeasure: do not let the input select the verifier; require RSA for every `fw-type` value; remove the MD5 compatibility channel or demote it to a pre-check with RSA always enforced; verify before parsing or trusting `fw-type`; remove the hardcoded magic; cover support-list/soft-version by the signature or a separate signed manifest.
-
-Credit: [name], [email].
 
 ## Evidence
 

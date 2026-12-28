@@ -1,0 +1,170 @@
+WARNING: Image format was not specified for 'gl_rootfs.ext2' and probing guessed raw.
+         Automatically detecting the format is dangerous for raw images, write operations on block 0 will be restricted.
+         Specify the 'raw' format explicitly to remove the restrictions.
+[    0.000000] Linux version 5.10.176 (builder@buildhost) (mips-openwrt-linux-musl-gcc (OpenWrt GCC 11.2.0 r20123-38ccc47687) 11.2.0, GNU ld (GNU Binutils) 2.37) #0 SMP Sun Apr 9 12:27:46 2023
+[    0.000000] earlycon: uart8250 at I/O port 0x3f8 (options '38400n8')
+[    0.000000] printk: bootconsole [uart8250] enabled
+[    0.000000] CPU0 revision is: 00019300 (MIPS 24Kc)
+[    0.000000] OF: fdt: No chosen node found, continuing without
+[    0.000000] MIPS: machine is mti,malta
+[    0.000000] Software DMA cache coherency enabled
+[    0.000000] Primary instruction cache 2kB, VIPT, 2-way, linesize 16 bytes.
+[    0.000000] Primary data cache 2kB, 2-way, VIPT, no aliases, linesize 16 bytes
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000000000-0x0000000000ffffff]
+[    0.000000]   Normal   [mem 0x0000000001000000-0x000000000fffefff]
+[    0.000000]   HighMem  empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000000000-0x000000000fffefff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000000000-0x000000000fffefff]
+[    0.000000] percpu: Embedded 15 pages/cpu s30736 r8192 d22512 u61440
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 64959
+[    0.000000] Kernel command line: root=/dev/sda rootwait console=ttyS0 init=/demo_init.sh
+[    0.000000] Dentry cache hash table entries: 32768 (order: 5, 131072 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 16384 (order: 4, 65536 bytes, linear)
+[    0.000000] Writing ErrCtl register=00000000
+[    0.000000] Readback ErrCtl register=00000000
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] Memory: 249196K/262140K available (7334K kernel code, 646K rwdata, 824K rodata, 276K init, 247K bss, 12944K reserved, 0K cma-reserved, 0K highmem)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=2 to nr_cpu_ids=1.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] NR_IRQS: 256
+[    0.000000] CPU frequency 320.00 MHz
+[    0.000000] clocksource: MIPS: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 11945270281 ns
+[    0.000101] sched_clock: 32 bits at 160MHz, resolution 6ns, wraps every 13421651964ns
+[    0.003257] Console: colour dummy device 80x25
+[    0.004187] Calibrating delay loop... 4979.91 BogoMIPS (lpj=24899584)
+[    0.052535] pid_max: default: 32768 minimum: 301
+[    0.053252] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.053444] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.068697] rcu: Hierarchical SRCU implementation.
+[    0.069467] dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+[    0.070052] smp: Bringing up secondary CPUs ...
+[    0.070213] smp: Brought up 1 node, 1 CPU
+[    0.076151] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.076469] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    0.081185] NET: Registered protocol family 16
+[    0.084185] thermal_sys: Registered thermal governor 'step_wise'
+[    0.116461] SCSI subsystem initialized
+[    0.122610] PCI host bridge to bus 0000:00
+[    0.123047] pci_bus 0000:00: root bus resource [mem 0x10000000-0x17ffffff]
+[    0.123325] pci_bus 0000:00: root bus resource [io  0x1000-0x1fffff]
+[    0.123557] pci_bus 0000:00: root bus resource [??? 0x00000000 flags 0x0]
+[    0.123754] pci_bus 0000:00: No busn resource found for root bus, will use [bus 00-ff]
+[    0.124577] pci 0000:00:00.0: [11ab:4620] type 00 class 0x060000
+[    0.125076] pci 0000:00:00.0: reg 0x10: [mem 0x00000000-0x00000fff pref]
+[    0.125238] pci 0000:00:00.0: reg 0x14: [mem 0x01000000-0x01000fff pref]
+[    0.125393] pci 0000:00:00.0: reg 0x18: [mem 0x1c000000-0x1c000fff]
+[    0.125526] pci 0000:00:00.0: reg 0x1c: [mem 0x1f000000-0x1f000fff]
+[    0.125662] pci 0000:00:00.0: reg 0x20: [mem 0x1be00000-0x1be00fff]
+[    0.125799] pci 0000:00:00.0: reg 0x24: [io  0x14000000-0x14000fff]
+[    0.126764] pci 0000:00:0a.0: [8086:7110] type 00 class 0x060100
+[    0.127144] pci 0000:00:0a.1: [8086:7111] type 00 class 0x010180
+[    0.127302] pci 0000:00:0a.1: reg 0x20: [io  0x0000-0x000f]
+[    0.127445] pci 0000:00:0a.1: legacy IDE quirk: reg 0x10: [io  0x01f0-0x01f7]
+[    0.127603] pci 0000:00:0a.1: legacy IDE quirk: reg 0x14: [io  0x03f6]
+[    0.127754] pci 0000:00:0a.1: legacy IDE quirk: reg 0x18: [io  0x0170-0x0177]
+[    0.127907] pci 0000:00:0a.1: legacy IDE quirk: reg 0x1c: [io  0x0376]
+[    0.128152] pci 0000:00:0a.2: [8086:7112] type 00 class 0x0c0300
+[    0.128312] pci 0000:00:0a.2: reg 0x20: [io  0x0000-0x001f]
+[    0.128595] pci 0000:00:0a.3: [8086:7113] type 00 class 0x068000
+[    0.128918] pci 0000:00:0a.3: quirk: [io  0x1000-0x103f] claimed by PIIX4 ACPI
+[    0.129099] pci 0000:00:0a.3: quirk: [io  0x1100-0x110f] claimed by PIIX4 SMB
+[    0.129384] pci 0000:00:0b.0: [1022:2000] type 00 class 0x020000
+[    0.129524] pci 0000:00:0b.0: reg 0x10: [io  0x0000-0x001f]
+[    0.129644] pci 0000:00:0b.0: reg 0x14: [mem 0x00000000-0x0000001f]
+[    0.129793] pci 0000:00:0b.0: reg 0x30: [mem 0x00000000-0x0003ffff pref]
+[    0.130011] pci 0000:00:12.0: [1013:00b8] type 00 class 0x030000
+[    0.130149] pci 0000:00:12.0: reg 0x10: [mem 0x00000000-0x01ffffff pref]
+[    0.130289] pci 0000:00:12.0: reg 0x14: [mem 0x00000000-0x00000fff]
+[    0.130439] pci 0000:00:12.0: reg 0x30: [mem 0x00000000-0x0000ffff pref]
+[    0.130836] pci_bus 0000:00: busn_res: [bus 00-ff] end is updated to 00
+[    0.131563] pci 0000:00:12.0: BAR 0: assigned [mem 0x10000000-0x11ffffff pref]
+[    0.131816] pci 0000:00:0b.0: BAR 6: assigned [mem 0x12000000-0x1203ffff pref]
+[    0.131987] pci 0000:00:12.0: BAR 6: assigned [mem 0x12040000-0x1204ffff pref]
+[    0.132150] pci 0000:00:12.0: BAR 1: assigned [mem 0x12050000-0x12050fff]
+[    0.132312] pci 0000:00:0a.2: BAR 4: assigned [io  0x1040-0x105f]
+[    0.132447] pci 0000:00:0b.0: BAR 0: assigned [io  0x1060-0x107f]
+[    0.132574] pci 0000:00:0b.0: BAR 1: assigned [mem 0x12051000-0x1205101f]
+[    0.132717] pci 0000:00:0a.1: BAR 4: assigned [io  0x1080-0x108f]
+[    0.137488] clocksource: Switched to clocksource MIPS
+[    0.138041] VFS: Disk quotas dquot_6.6.0
+[    0.138202] VFS: Dquot-cache hash table entries: 1024 (order 0, 4096 bytes)
+[    0.141348] NET: Registered protocol family 2
+[    0.142122] IP idents hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.145805] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 6144 bytes, linear)
+[    0.146084] TCP established hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.146312] TCP bind hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.146508] TCP: Hash tables configured (established 2048 bind 2048)
+[    0.147115] UDP hash table entries: 256 (order: 1, 8192 bytes, linear)
+[    0.147603] UDP-Lite hash table entries: 256 (order: 1, 8192 bytes, linear)
+[    0.148515] NET: Registered protocol family 1
+[    0.149189] pci 0000:00:0a.2: enabling device (0000 -> 0001)
+[    0.149609] PCI: CLS 0 bytes, default 16
+[    0.160542] workingset: timestamp_bits=14 max_order=16 bucket_order=2
+[    0.163467] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.163643] jffs2: version 2.2 (NAND) (SUMMARY) (LZMA) (RTIME) (CMODE_PRIORITY) (c) 2001-2006 Red Hat, Inc.
+[    0.165778] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    0.166930] Serial: 8250/16550 driver, 16 ports, IRQ sharing enabled
+[    0.169061] printk: console [ttyS0] disabled
+[    0.200945] serial8250.0: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.201738] printk: console [ttyS0] enabled
+[    0.201738] printk: console [ttyS0] enabled
+[    0.202016] printk: bootconsole [uart8250] disabled
+[    0.202016] printk: bootconsole [uart8250] disabled
+[    0.233533] serial8250.0: ttyS1 at I/O 0x2f8 (irq = 3, base_baud = 115200) is a 16550A
+[    0.264774] serial8250.0: ttyS2 at MMIO 0x1f000900 (irq = 20, base_baud = 230400) is a 16550A
+[    0.280563] brd: module loaded
+[    0.284544] loop: module loaded
+[    0.284656] Loading iSCSI transport class v2.0-870.
+[    0.289200] ata_piix 0000:00:0a.1: enabling device (0000 -> 0001)
+[    0.293177] scsi host0: ata_piix
+[    0.294068] scsi host1: ata_piix
+[    0.294289] ata1: PATA max UDMA/33 cmd 0x1f0 ctl 0x3f6 bmdma 0x1080 irq 14
+[    0.294464] ata2: PATA max UDMA/33 cmd 0x170 ctl 0x376 bmdma 0x1088 irq 15
+[    0.296374] mousedev: PS/2 mouse device common for all mice
+[    0.298542] rtc_cmos 70.rtc: registered as rtc0
+[    0.299073] rtc_cmos 70.rtc: setting system clock to 2026-12-28T08:06:54 UTC (1798445214)
+[    0.299299] rtc_cmos 70.rtc: alarms up to one day, 242 bytes nvram
+[    0.301029] NET: Registered protocol family 10
+[    0.308328] Segment Routing with IPv6
+[    0.308613] NET: Registered protocol family 17
+[    0.309053] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    0.309353] 8021q: 802.1Q VLAN Support v1.8
+[    0.480574] ata1.00: ATA-7: QEMU HARDDISK, 2.5+, max UDMA/100
+[    0.481048] ata1.00: 131072 sectors, multi 16: LBA48 
+[    0.483552] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    0.495956] scsi 0:0:0:0: Direct-Access     ATA      QEMU HARDDISK    2.5+ PQ: 0 ANSI: 5
+[    0.500660] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    0.503804] sd 0:0:0:0: [sda] 131072 512-byte logical blocks: (67.1 MB/64.0 MiB)
+[    0.505466] sd 0:0:0:0: [sda] Write Protect is off
+[    0.506085] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, doesn't support DPO or FUA
+[    0.512236] sd 0:0:0:0: [sda] Attached SCSI disk
+[    0.518659] EXT4-fs (sda): mounting ext2 file system using the ext4 subsystem
+[    0.525279] EXT4-fs (sda): mounted filesystem without journal. Opts: (null)
+[    0.526307] VFS: Mounted root (ext2 filesystem) readonly on device 8:0.
+[    0.547187] Freeing unused kernel memory: 276K
+[    0.549785] This architecture does not have kernel memory protection.
+[    0.550007] Run /demo_init.sh as init process
+/demo_init.sh: line 3: can't create /dev/null: Read-only file system
+/demo_init.sh: line 4: can't create /dev/null: Read-only file system
+/demo_init.sh: line 5: can't create /tmp/sysinfo/board_name: nonexistent directory
+/demo_init.sh: line 6: can't create /dev/null: Read-only file system
+/demo_init.sh: line 7: can't create /tmp/sysinfo/board_name: nonexistent directory
+=== GL-AR300M16 4.3.25 QEMU full-system demo ===
+[precondition] ucert: ABSENT
+[precondition] glversion: /demo_init.sh: line 11: can't create /dev/null: Read-only file system
+/demo_init.sh: line 16: can't create /tmp/unsigned.img: Read-only file system
+[test] fwtool_check_signature(/tmp/unsigned.img) on UNSIGNED image:
+  -> EXIT=0   (0 = signature gate PASSED with no signature present)
+[test] platform_check_image(/tmp/unsigned.img):
+  -> EXIT=0   (0 = device gate PASSED)
+=== QEMU_DEMO_DONE ===
+[    0.606447] sd 0:0:0:0: [sda] Synchronizing SCSI cache
+[    0.606886] sd 0:0:0:0: [sda] Stopping disk
+[    0.607329] reboot: Power down

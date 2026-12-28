@@ -1,14 +1,63 @@
-# 锐捷 RG-EG105GW EG_3.0(1)B11P55 固件升级完整性问题（VulDB 投稿稿）
+# Ruijie RG-EG105GW · 固件更新报告
 
-投稿页是 <https://vuldb.com/?id.add>。表单收英文。Title 贴英文稿里那一行。Description 从英文稿的 Affected version 贴到 Verification，代码一起贴，审核员要对照函数才能过。Source 先空着。Credit 换成你的姓名和邮箱。厂商还没有联系过，描述里那句要留着，方便他们先找锐捷 PSIRT。
+[英文稿](ruijie-eg105gw-firmware-upgrade-integrity.en.md)  ·  [VulDB 申报表](https://vuldb.com/vuln/add)  ·  UC-004  ·  中文工作稿
+
+## 表单字段
+
+| 字段 | 内容 |
+| --- | --- |
+| Vendor | Ruijie |
+| Product | RG-EG105GW |
+| Version or Commit | EG_3.0(1)B11P55 |
+| Vulnerability Class | Improper Validation of Integrity Check Value |
+
+原稿分类为 CWE-354。各字段分别填写，类别栏只填类别名称。
+
+## 中文正文
+
+本节供核对。填表时使用英文稿的 Description 正文。
+
+```text
+锐捷 RG-EG105GW 固件 EG_3.0(1)B11P55（ReyeeOS 1.55.1915，Release(08191501)，DISTRIB_TARGET=ar71xx/eg105gw）在本地升级时，platform_check_image() 可以返回成功，但写进 flash、并被选为下次启动的镜像，没有出现在这次检查里。
+
+检查函数是 lib/upgrade/common.sh 的 default_check_pkg()。*.support_pids 含有 /tmp/sysinfo/board_name（且整份内容不是字符串 EG105G），并且未签名的 *.md5 清单里每一对「md5、文件名」都与该成员的 md5sum 一致时，它返回 0。清单里点到的名字，MD5 对得上。它不要求有 .bin 成员，也不调用 mtd。
+
+写入函数是 lib/upgrade/platform.sh 的 platform_do_upgrade_eap201()。板名 eg105gw 时，platform_do_upgrade() 调用它。它不读 *.md5。网页路径送来的是 gzip 包。它执行 tar -ztf | grep -F .bin，按空白切开后必须恰好一个名字，然后把该成员写入当前未使用的 firmware 或 firmware2（PART_NAME / PART_NAME2）。/usr/sbin/rg-upgrade-crypto 存在，且该成员不是以 27051956 开头时，管道是 tar | rg-upgrade-crypto dec -in - | mtd write。随后 fw_setenv bootargs 写入新的 bootpart。清单里的文件名没有交给写入函数，写入函数也不再调用 default_check_pkg()。
+
+usr/lib/lua/luci/modules/system.lua 的 upgradeConfirm() 执行 /sbin/sysupgrade，不带 -F。usr/lib/lua/luci/controller/eweb/api.lua 设置 api.sysauth = "admin"，上传入口没有把它清掉，所以要有管理员会话。sbin/sysupgrade 把 sysupgrade_image_check 设为 platform_check_image，检查失败就 exit 1，除非带了 --force。网页命令不传 --force。全网升级分支 isEstAll 调用 rg_tipc_client_upgrade，未分析。
+
+lib/upgrade 下没有 usign、ucert 或 RSA。清单没有签名，能改包的管理员也可以把被安装的成员自己写进清单。本报告的问题是：被安装的成员不在清单上时，检查仍然可以通过。rg-upgrade-crypto（sub_401544、sub_401078）在解密路径读入 22 字节，不与内嵌标记 [已隐去常量值] 比较，也没有 MD5。sub_401544() 不使用 sub_401078() 的状态，直接返回 0。busybox ash 用管道最后一段的退出码作为整条管道的退出码，解密失败本身挡不住后面的 fw_setenv。sub_400AD4() 的变换不放进报告。
+
+影响是备用固件分区被换掉，bootpart 被改掉。下次启动的镜像可以是这份 MD5 清单没有覆盖的内容。评分只用研究员估算：CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H（6.8）。产品说明里的管理地址在局域网 [已隐去内网地址]。只有这个界面暴露到局域网以外时才用 AV:N。若分类列表里没有和「MD5 算术正确、但没覆盖被安装成员」对应的 CWE-354，CWE-345 对得上这份未被绑定的安装镜像。
+
+只对这一份解出的镜像做了静态分析,并在 QEMU 全系统仿真中复核:在设备真实 rootfs(大端 MIPS)与真实 shell 脚本上,对构造的升级包执行 `default_check_pkg` 返回 0(清单只覆盖 `dummy`、未覆盖 `evil.bin`),随后 `platform_do_upgrade_eap201` 仍把未被清单覆盖的 `evil.bin` 写入 flash(`mtd write`)。没有在实机刷写。B11P55 之后的固件没有对比。同一个 case 里还有 eap101、eap202、eap201、eg105g、eac105，这些板没有取样。
+
+修复：mtd write 之前，要求选中的 .bin 名字是 default_check_pkg() 已经接受的成员，并且摘要覆盖写入 flash 的字节。rg-upgrade-crypto 或 mtd 失败时不要调用 fw_setenv。sub_401544() 应返回 sub_401078() 的状态。
+
+已联系厂商，截至本稿更新时尚未收到回复。公开之前请先与锐捷 PSIRT 协调。
+```
+
+## 提交前核对
+
+- 原稿记载暂无 CVE 编号，且未向其他编号机构申请。勾选申请选项前请复核两项状态。
+- 每次只提交一个问题。核对正文是否含有足够的证明材料，或在链接栏填写已获准公开且无需登录的披露地址。
+- 链接栏可留空。请勿填写私人邮箱、内部仓库地址或其他不能公开的信息。
+- 正文已隐去部分原始值。请保留脱敏标记，内部附件请勿公开。
+- 历史编号仅供内部查重，原始对照记录见附件。
+
+---
+
+## 内部附件
+
+保留原始版本记录、证据和核对资料。请勿整段粘贴到网页。
 
 本文件是中文工作稿。不附带可安装的升级包。
 
-## 填进 Title 的英文
+### 原稿标题
 
 Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check Value
 
-## 受影响版本
+### 版本记录
 
 厂商：Ruijie
 产品：RG-EG105GW
@@ -16,27 +65,9 @@ Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check
 
 取自被测镜像的 `etc/openwrt_release`：ReyeeOS 1.55.1915，Release(08191501)，`DISTRIB_REVISION=3.0(1)B11P55`，`DISTRIB_TARGET=ar71xx/eg105gw`。只测了这一版。更早和更高的固件没有对比。
 
-## 描述在说什么
-
-锐捷 RG-EG105GW 固件 EG_3.0(1)B11P55（ReyeeOS 1.55.1915，Release(08191501)，`DISTRIB_TARGET=ar71xx/eg105gw`）在本地升级时，`platform_check_image()` 可以返回成功，但写进 flash、并被选为下次启动的镜像，没有出现在这次检查里。
-
-检查函数是 `lib/upgrade/common.sh` 的 `default_check_pkg()`。`*.support_pids` 含有 `/tmp/sysinfo/board_name`（且整份内容不是字符串 `EG105G`），并且未签名的 `*.md5` 清单里每一对「md5、文件名」都与该成员的 `md5sum` 一致时，它返回 0。清单里点到的名字，MD5 对得上。它不要求有 `.bin` 成员，也不调用 `mtd`。
-
-写入函数是 `lib/upgrade/platform.sh` 的 `platform_do_upgrade_eap201()`。板名 `eg105gw` 时，`platform_do_upgrade()` 调用它。它不读 `*.md5`。网页路径送来的是 gzip 包。它执行 `tar -ztf | grep -F .bin`，按空白切开后必须恰好一个名字，然后把该成员写入当前未使用的 `firmware` 或 `firmware2`（`PART_NAME` / `PART_NAME2`）。`/usr/sbin/rg-upgrade-crypto` 存在，且该成员不是以 `27051956` 开头时，管道是 `tar | rg-upgrade-crypto dec -in - | mtd write`。随后 `fw_setenv bootargs` 写入新的 `bootpart`。清单里的文件名没有交给写入函数，写入函数也不再调用 `default_check_pkg()`。
-
-`usr/lib/lua/luci/modules/system.lua` 的 `upgradeConfirm()` 执行 `/sbin/sysupgrade`，不带 `-F`。`usr/lib/lua/luci/controller/eweb/api.lua` 设置 `api.sysauth = "admin"`，上传入口没有把它清掉，所以要有管理员会话。`sbin/sysupgrade` 把 `sysupgrade_image_check` 设为 `platform_check_image`，检查失败就 `exit 1`，除非带了 `--force`。网页命令不传 `--force`。全网升级分支 `isEstAll` 调用 `rg_tipc_client_upgrade`，未分析。
-
-`lib/upgrade` 下没有 usign、ucert 或 RSA。清单没有签名，能改包的管理员也可以把被安装的成员自己写进清单。本报告的问题是：被安装的成员不在清单上时，检查仍然可以通过。`rg-upgrade-crypto`（`sub_401544`、`sub_401078`）在解密路径读入 22 字节，不与内嵌标记 `upgrade_crypt_v1!@2021` 比较，也没有 MD5。`sub_401544()` 不使用 `sub_401078()` 的状态，直接返回 0。busybox ash 用管道最后一段的退出码作为整条管道的退出码，解密失败本身挡不住后面的 `fw_setenv`。`sub_400AD4()` 的变换不放进报告。
-
-影响是备用固件分区被换掉，`bootpart` 被改掉。下次启动的镜像可以是这份 MD5 清单没有覆盖的内容。评分只用研究员估算：`CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H`（6.8）。产品说明里的管理地址在局域网 `192.168.110.1`。只有这个界面暴露到局域网以外时才用 `AV:N`。若分类列表里没有和「MD5 算术正确、但没覆盖被安装成员」对应的 CWE-354，CWE-345 对得上这份未被绑定的安装镜像。
-
-只对这一份解出的镜像做了静态分析。没有在设备上刷写。B11P55 之后的固件没有对比。同一个 `case` 里还有 `eap101`、`eap202`、`eap201`、`eg105g`、`eac105`，这些板没有取样。没有 CVE 编号。没有向其他 CNA 提交过。还没有联系厂商。公开之前请先与锐捷 PSIRT 协调。
-
-修复：`mtd write` 之前，要求选中的 `.bin` 名字是 `default_check_pkg()` 已经接受的成员，并且摘要覆盖写入 flash 的字节。`rg-upgrade-crypto` 或 `mtd` 失败时不要调用 `fw_setenv`。`sub_401544()` 应返回 `sub_401078()` 的状态。
+### 历史编号对照
 
 下面这些记录是别的问题：CVE-2023-34644（未登录向 `/cgi-bin/luci/api/auth` 发 POST，RG-EG105GW(T) 的 EG_3.0(1)B11P216），CVE-2023-48849（EG_3.0(1)B11P216 及更早版本上的未登录远程代码执行），以及 CISA ICSA-24-338-01 里 Claroty Team82 的云端和 MQTT 问题（CVE-2024-47547、CVE-2024-42494、CVE-2024-51727、CVE-2024-47043、CVE-2024-45722、CVE-2024-47791、CVE-2024-46874、CVE-2024-48874、CVE-2024-52324、CVE-2024-47146）。Claroty 把 `rg-upgrade-crypto` 写成解密程序。这些记录没有描述 `*.md5` 和本写入函数所安装的 `.bin` 成员。厂商公告索引：<https://www.ruijie.com/en-global/support/securityBulletins>。
-
-署名：[姓名]，[邮箱]。
 
 ## 证据
 

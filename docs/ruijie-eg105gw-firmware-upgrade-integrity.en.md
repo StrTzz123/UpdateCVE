@@ -1,14 +1,63 @@
-# Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check Value
+# Ruijie RG-EG105GW — Firmware update report
 
-Paste **Title** into the VulDB title field. Paste from **Affected version** through **Verification** into the description field. Form: <https://vuldb.com/?id.add>. Leave Source empty until this report is public. Replace the credit line with your name and email. Submit this English file. The Chinese file is the working copy.
+[VulDB submission form](https://vuldb.com/vuln/add)  ·  [中文工作稿](ruijie-eg105gw-firmware-upgrade-integrity.zh.md)  ·  UC-004
+
+## Form fields
+
+| Field | Value |
+| --- | --- |
+| Vendor | Ruijie |
+| Product | RG-EG105GW |
+| Version or Commit | EG_3.0(1)B11P55 |
+| Vulnerability Class | Improper Validation of Integrity Check Value |
+
+The original report cites CWE-354. Enter the four values separately. Use only the class name in the vulnerability class field.
+
+## Description
+
+Copy only the plain text inside the block below after completing the checks in this document.
+
+```text
+During the local firmware update of Ruijie RG-EG105GW, firmware EG_3.0(1)B11P55 (ReyeeOS 1.55.1915, Release(08191501), DISTRIB_TARGET=ar71xx/eg105gw), platform_check_image() can succeed while the image written to flash and selected for the next boot was not covered by that check.
+
+The check is default_check_pkg() in lib/upgrade/common.sh. It returns 0 when *.support_pids contains /tmp/sysinfo/board_name (and is not exactly the string EG105G) and every md5 filename pair in the unsigned *.md5 list matches md5sum of that tar member. The MD5 comparison of each listed name is correct. The function does not require a .bin member and does not call mtd.
+
+The write is platform_do_upgrade_eap201() in lib/upgrade/platform.sh, called from platform_do_upgrade() for board eg105gw. It does not read *.md5. On the gzip package used by the web path it runs tar -ztf | grep -F .bin, requires exactly one name, and writes that member to the inactive firmware or firmware2 partition (PART_NAME / PART_NAME2). If /usr/sbin/rg-upgrade-crypto exists and the member does not start with 27051956, the pipeline is tar | rg-upgrade-crypto dec -in - | mtd write. fw_setenv bootargs then stores the new bootpart. Nothing passes the manifest names into the writer, and the writer does not call default_check_pkg() again.
+
+upgradeConfirm() in usr/lib/lua/luci/modules/system.lua runs /sbin/sysupgrade without -F. usr/lib/lua/luci/controller/eweb/api.lua sets api.sysauth = "admin", and the upload entry does not clear it, so the path requires an administrator session. sbin/sysupgrade sets sysupgrade_image_check="platform_check_image" and exits 1 when that check fails, unless --force is set. The web command does not pass --force. The whole-network branch isEstAll calls rg_tipc_client_upgrade and was not analyzed.
+
+lib/upgrade has no usign, ucert, or RSA check. The manifest is unsigned, so an administrator who controls the package can also put the installed member on the list. The defect reported here is that the check can succeed when the installed member is absent from the list. rg-upgrade-crypto (sub_401544, sub_401078) reads 22 bytes on decrypt and does not compare them with the embedded marker [literal omitted]. It has no MD5. sub_401544() returns 0 without using the status of sub_401078(). BusyBox ash uses the last pipeline stage as the pipeline status, so a decrypt failure does not by itself stop fw_setenv. The transform in sub_400AD4() is omitted.
+
+Impact is replacement of the inactive firmware partition and a change of bootpart. The next boot can run an image the MD5 list did not cover. Researcher estimate, for scoring only: CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H (6.8). The management UI in the product notes is on the LAN at [private address omitted]. Use AV:N only if that UI is exposed beyond the LAN. If the class list has no CWE-354 entry that fits a check which is arithmetically correct for the names it receives, CWE-345 matches the unbound installed image.
+
+The assessment used static analysis of one extracted image, and additionally reproduced the finding in QEMU full-system emulation: on the device's real rootfs (big-endian MIPS) and real shell scripts, `default_check_pkg` returns 0 for a crafted package (whose manifest covers only `dummy`, not `evil.bin`), after which `platform_do_upgrade_eap201` still writes the uncovered `evil.bin` to flash (`mtd write`). No device was flashed. Firmware after B11P55 was not compared. The same case also names eap101, eap202, eap201, eg105g, and eac105. Those boards were not sampled.
+
+Countermeasure: before mtd write, require the selected .bin name to be a member default_check_pkg() already accepted, and apply the digest to the bytes written to flash. Do not call fw_setenv when rg-upgrade-crypto or mtd fails. sub_401544() should return the status of sub_401078().
+
+We contacted the vendor and have not yet received a response. Please coordinate with Ruijie PSIRT before publication.
+```
+
+## Before submission
+
+- The draft records no assigned CVE and no previous request to another CNA. Recheck both before selecting Request a CVE.
+- File one issue per submission. Verify that the description contains supporting evidence or provide an approved, publicly accessible disclosure link.
+- The link field may be left blank when evidence is included. Keep personal contact details and private repository links out of the form.
+- Some values are redacted in the description. Retain the redactions. Keep the appendix private.
+- The appendix lists other CVE records for internal comparison only.
+
+---
+
+## Internal appendix
+
+Original version records and supporting material for internal review. Keep this appendix separate from the form text.
 
 No installable upgrade package is included.
 
-## Title
+### Original report title
 
 Ruijie RG-EG105GW EG_3.0(1)B11P55 CWE-354 Improper Validation of Integrity Check Value
 
-## Affected version
+### Version records
 
 Vendor: Ruijie
 Product: RG-EG105GW
@@ -16,27 +65,9 @@ Version: EG_3.0(1)B11P55
 
 Taken from `etc/openwrt_release` on the tested image: ReyeeOS 1.55.1915, Release(08191501), `DISTRIB_REVISION=3.0(1)B11P55`, `DISTRIB_TARGET=ar71xx/eg105gw`. Only this version was tested. Earlier and later firmware was not compared.
 
-## Description
-
-During the local firmware update of Ruijie RG-EG105GW, firmware EG_3.0(1)B11P55 (ReyeeOS 1.55.1915, Release(08191501), `DISTRIB_TARGET=ar71xx/eg105gw`), `platform_check_image()` can succeed while the image written to flash and selected for the next boot was not covered by that check.
-
-The check is `default_check_pkg()` in `lib/upgrade/common.sh`. It returns 0 when `*.support_pids` contains `/tmp/sysinfo/board_name` (and is not exactly the string `EG105G`) and every `md5 filename` pair in the unsigned `*.md5` list matches `md5sum` of that tar member. The MD5 comparison of each listed name is correct. The function does not require a `.bin` member and does not call `mtd`.
-
-The write is `platform_do_upgrade_eap201()` in `lib/upgrade/platform.sh`, called from `platform_do_upgrade()` for board `eg105gw`. It does not read `*.md5`. On the gzip package used by the web path it runs `tar -ztf | grep -F .bin`, requires exactly one name, and writes that member to the inactive `firmware` or `firmware2` partition (`PART_NAME` / `PART_NAME2`). If `/usr/sbin/rg-upgrade-crypto` exists and the member does not start with `27051956`, the pipeline is `tar | rg-upgrade-crypto dec -in - | mtd write`. `fw_setenv bootargs` then stores the new `bootpart`. Nothing passes the manifest names into the writer, and the writer does not call `default_check_pkg()` again.
-
-`upgradeConfirm()` in `usr/lib/lua/luci/modules/system.lua` runs `/sbin/sysupgrade` without `-F`. `usr/lib/lua/luci/controller/eweb/api.lua` sets `api.sysauth = "admin"`, and the upload entry does not clear it, so the path requires an administrator session. `sbin/sysupgrade` sets `sysupgrade_image_check="platform_check_image"` and exits 1 when that check fails, unless `--force` is set. The web command does not pass `--force`. The whole-network branch `isEstAll` calls `rg_tipc_client_upgrade` and was not analyzed.
-
-`lib/upgrade` has no usign, ucert, or RSA check. The manifest is unsigned, so an administrator who controls the package can also put the installed member on the list. The defect reported here is that the check can succeed when the installed member is absent from the list. `rg-upgrade-crypto` (`sub_401544`, `sub_401078`) reads 22 bytes on decrypt and does not compare them with the embedded marker `upgrade_crypt_v1!@2021`. It has no MD5. `sub_401544()` returns 0 without using the status of `sub_401078()`. BusyBox ash uses the last pipeline stage as the pipeline status, so a decrypt failure does not by itself stop `fw_setenv`. The transform in `sub_400AD4()` is omitted.
-
-Impact is replacement of the inactive firmware partition and a change of `bootpart`. The next boot can run an image the MD5 list did not cover. Researcher estimate, for scoring only: `CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H` (6.8). The management UI in the product notes is on the LAN at `192.168.110.1`. Use `AV:N` only if that UI is exposed beyond the LAN. If the class list has no CWE-354 entry that fits a check which is arithmetically correct for the names it receives, CWE-345 matches the unbound installed image.
-
-Confirmed by static analysis of one extracted image. No device was flashed. Firmware after B11P55 was not compared. The same `case` also names `eap101`, `eap202`, `eap201`, `eg105g`, and `eac105`. Those boards were not sampled. No CVE is assigned. No other CNA has been asked. The vendor has not been contacted. Please coordinate with Ruijie PSIRT before publication.
-
-Countermeasure: before `mtd write`, require the selected `.bin` name to be a member `default_check_pkg()` already accepted, and apply the digest to the bytes written to flash. Do not call `fw_setenv` when `rg-upgrade-crypto` or `mtd` fails. `sub_401544()` should return the status of `sub_401078()`.
+### Other CVE records cited for comparison
 
 The records below describe different defects: CVE-2023-34644 (unauthenticated POST `/cgi-bin/luci/api/auth` on RG-EG105GW(T) EG_3.0(1)B11P216), CVE-2023-48849 (unauthenticated remote code execution on EG_3.0(1)B11P216 and earlier), and the Claroty Team82 cloud/MQTT issues in CISA ICSA-24-338-01 (CVE-2024-47547, CVE-2024-42494, CVE-2024-51727, CVE-2024-47043, CVE-2024-45722, CVE-2024-47791, CVE-2024-46874, CVE-2024-48874, CVE-2024-52324, CVE-2024-47146). Claroty described `rg-upgrade-crypto` as a decryptor. Those records do not describe `*.md5` versus the `.bin` member this writer installs. Vendor bulletin index: <https://www.ruijie.com/en-global/support/securityBulletins>.
-
-Credit: [name], [email].
 
 ## Evidence
 

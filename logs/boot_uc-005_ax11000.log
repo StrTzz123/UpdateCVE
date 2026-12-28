@@ -1,0 +1,158 @@
+[    0.000000] Booting Linux on physical CPU 0x0
+[    0.000000] Linux version 5.10.176 (builder@buildhost) (arm-openwrt-linux-muslgnueabi-gcc (OpenWrt GCC 11.2.0 r20123-38ccc47687) 11.2.0, GNU ld (GNU Binutils) 2.37) #0 SMP Sun Apr 9 12:27:46 2023
+[    0.000000] CPU: ARMv7 Processor [414fc0f0] revision 0 (ARMv7), cr=30c5387d
+[    0.000000] CPU: div instructions available: patching division code
+[    0.000000] CPU: PIPT / VIPT nonaliasing data cache, PIPT instruction cache
+[    0.000000] OF: fdt: Machine model: linux,dummy-virt
+[    0.000000] Memory policy: Data cache writealloc
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000040000000-0x000000004fffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000004fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000004fffffff]
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 14 pages/cpu s27596 r8192 d21556 u57344
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 64960
+[    0.000000] Kernel command line: root=/dev/vda rw rootwait console=ttyAMA0 init=/demo_init.sh
+[    0.000000] Dentry cache hash table entries: 32768 (order: 5, 131072 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 16384 (order: 4, 65536 bytes, linear)
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] Memory: 247448K/262144K available (6134K kernel code, 597K rwdata, 780K rodata, 2048K init, 215K bss, 14696K reserved, 0K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=4 to nr_cpu_ids=1.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] NR_IRQS: 16, nr_irqs: 16, preallocated irqs: 16
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000088] sched_clock: 56 bits at 62MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.000146] Switching to timer-based delay loop, resolution 16ns
+[    0.002408] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=625000)
+[    0.002470] pid_max: default: 32768 minimum: 301
+[    0.003018] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.003034] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.009988] CPU: Testing write buffer coherency: ok
+[    0.010626] CPU0: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+[    0.010712] CPU0: Spectre BHB: enabling loop workaround for all CPUs
+[    0.015958] /cpus/cpu@0 missing clock-frequency property
+[    0.016042] CPU0: thread -1, cpu 0, socket 0, mpidr 80000000
+[    0.018500] Setting up static identity map for 0x40200000 - 0x40200060
+[    0.018934] rcu: Hierarchical SRCU implementation.
+[    0.019842] dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+[    0.020396] smp: Bringing up secondary CPUs ...
+[    0.020450] smp: Brought up 1 node, 1 CPU
+[    0.020486] SMP: Total of 1 processors activated (125.00 BogoMIPS).
+[    0.020518] CPU: All CPU(s) started in SVC mode.
+[    0.028574] VFP support v0.3: implementor 41 architecture 4 part 30 variant f rev 0
+[    0.034466] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.034842] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    0.057068] NET: Registered protocol family 16
+[    0.058826] DMA: preallocated 256 KiB pool for atomic coherent allocations
+[    0.060134] thermal_sys: Registered thermal governor 'step_wise'
+[    0.060830] Serial: AMBA PL011 UART driver
+[    0.078280] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 62, base_baud = 0) is a PL011 rev1
+[    0.090406] printk: console [ttyAMA0] enabled
+[    0.110720] SCSI subsystem initialized
+[    0.119728] clocksource: Switched to clocksource arch_sys_counter
+[    0.121152] NET: Registered protocol family 2
+[    0.121714] IP idents hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.124142] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 6144 bytes, linear)
+[    0.124402] TCP established hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.124608] TCP bind hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.125464] TCP: Hash tables configured (established 2048 bind 2048)
+[    0.126010] UDP hash table entries: 256 (order: 1, 8192 bytes, linear)
+[    0.126216] UDP-Lite hash table entries: 256 (order: 1, 8192 bytes, linear)
+[    0.127040] NET: Registered protocol family 1
+[    0.127344] PCI: CLS 0 bytes, default 64
+[    0.134126] workingset: timestamp_bits=14 max_order=16 bucket_order=2
+[    0.137058] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.137200] jffs2: version 2.2 (NAND) (SUMMARY) (LZMA) (RTIME) (CMODE_PRIORITY) (c) 2001-2006 Red Hat, Inc.
+[    0.138030] 9p: Installing v9fs 9p2000 file system support
+[    0.139190] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    0.141852] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.142504] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.143004] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.143414] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.143620] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.146580] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.147116] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.147346] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.147516] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.147646] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.147788] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.148416] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000
+[    0.149582] pci 0000:00:01.0: [1af4:1000] type 00 class 0x020000
+[    0.149854] pci 0000:00:01.0: reg 0x10: [io  0x0000-0x001f]
+[    0.150010] pci 0000:00:01.0: reg 0x14: [mem 0x00000000-0x00000fff]
+[    0.150214] pci 0000:00:01.0: reg 0x20: [mem 0x00000000-0x00003fff 64bit pref]
+[    0.150366] pci 0000:00:01.0: reg 0x30: [mem 0x00000000-0x0003ffff pref]
+[    0.150624] pci 0000:00:02.0: [1af4:1001] type 00 class 0x010000
+[    0.150762] pci 0000:00:02.0: reg 0x10: [io  0x0000-0x007f]
+[    0.150888] pci 0000:00:02.0: reg 0x14: [mem 0x00000000-0x00000fff]
+[    0.151102] pci 0000:00:02.0: reg 0x20: [mem 0x00000000-0x00003fff 64bit pref]
+[    0.151808] PCI: bus0: Fast back to back transfers disabled
+[    0.152490] pci 0000:00:01.0: BAR 6: assigned [mem 0x10000000-0x1003ffff pref]
+[    0.152760] pci 0000:00:01.0: BAR 4: assigned [mem 0x8000000000-0x8000003fff 64bit pref]
+[    0.152964] pci 0000:00:02.0: BAR 4: assigned [mem 0x8000004000-0x8000007fff 64bit pref]
+[    0.153122] pci 0000:00:01.0: BAR 1: assigned [mem 0x10040000-0x10040fff]
+[    0.153282] pci 0000:00:02.0: BAR 1: assigned [mem 0x10041000-0x10041fff]
+[    0.153430] pci 0000:00:02.0: BAR 0: assigned [io  0x1000-0x107f]
+[    0.153556] pci 0000:00:01.0: BAR 0: assigned [io  0x1080-0x109f]
+[    0.157464] virtio-pci 0000:00:01.0: enabling device (0100 -> 0103)
+[    0.158674] virtio-pci 0000:00:02.0: enabling device (0100 -> 0103)
+[    0.160676] Serial: 8250/16550 driver, 16 ports, IRQ sharing enabled
+[    0.171940] loop: module loaded
+[    0.175534] virtio_blk virtio1: [vda] 1048576 512-byte logical blocks (537 MB/512 MiB)
+[    0.175740] vda: detected capacity change from 0 to 536870912
+[    0.183776] Loading iSCSI transport class v2.0-870.
+[    0.190172] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.190714] rtc-pl031 9010000.pl031: setting system clock to 2026-12-28T08:36:16 UTC (1798446976)
+[    0.191776] NET: Registered protocol family 10
+[    0.197436] Segment Routing with IPv6
+[    0.197720] NET: Registered protocol family 17
+[    0.198116] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    0.198402] 8021q: 802.1Q VLAN Support v1.8
+[    0.198844] 9pnet: Installing 9P2000 support
+[    0.199114] Registering SWP/SWPB emulation handler
+[    0.205910] uart-pl011 9000000.pl011: no DMA platform data
+[    0.210698] EXT4-fs (vda): mounting ext2 file system using the ext4 subsystem
+[    0.216678] EXT4-fs (vda): mounted filesystem without journal. Opts: (null)
+[    0.217164] ext2 filesystem being mounted at /root supports timestamps until 2038 (0x7fffffff)
+[    0.217876] VFS: Mounted root (ext2 filesystem) on device 254:0.
+[    0.243820] Freeing unused kernel memory: 2048K
+[    0.253548] Run /demo_init.sh as init process
+=== nvrammanager -c on crafted (fw-type:Xloud, MD5 recomputed) ===
+file_len:41292224
+fw_type_name : Xloud 
+md5 verify ok!
+[NM_Error](nm_api_readPtnFromBuf) 00551: check: support-list
+read from inner size is 278
+[Error]sysmgr_proinfo_buildStruct():  670 @ unknown id(device_name), skip it.
+[Error]sysmgr_proinfo_buildStruct():  670 @ unknown id(country), skip it.
+--------------------------------------------------------------------
+      vendorName : TP-Link
+       vendorUrl : www.tp-link.com
+     productName : Archer AX11000
+ productLanguage : US
+       productId : 11000001
+      productVer : ff010000
+       specialId : 55530000
+            hwId : A36052E91B1640D8E96EA822BD647F6C
+           oemId : D23574CD3A3668385BFE8BD5F1B964F6
+--------------------------------------------------------------------
+Firmwave supports, check OK.
+[NM_Error](nm_api_readPtnFromBuf) 00551: check: support-list
+[NM_Error](nm_api_readPtnFromBuf) 00565: check: soft-version
+check firmware ok!
+chekc firmware file success!
+nvrammanager -c EXIT=0   (0 = MD5 downgrade accepted)
+=== QEMU_DEMO_DONE ===
+[    0.755968] reboot: Power down
