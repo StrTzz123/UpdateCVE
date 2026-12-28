@@ -15,11 +15,11 @@
 
 GL.iNet GL-AR300M16 firmware 4.3.25, GL-MT300N-V2 firmware 4.3.18, and GL-XE300 firmware 4.3.25 (all OpenWrt 22.03.4) contain an improper verification of cryptographic signature in the local firmware upgrade path. All three firmware images ship without `/usr/bin/ucert`, and `REQUIRE_IMAGE_SIGNATURE` is never set to 1 anywhere in their root filesystems.
 
-In `lib/upgrade/fwtool.sh`, `fwtool_check_signature()` tests for `/usr/bin/ucert` first. When the binary is absent and `REQUIRE_IMAGE_SIGNATURE` is not 1, it returns 0 immediately without invoking `fwtool` or `usign`; the actual signature-verification code remains unreachable. In `lib/upgrade/platform.sh`, `platform_check_image()` is an empty `return 0`. The caller `/usr/libexec/validate_firmware_image` maps these zero return codes to `fwtool_signature: true` and keeps `valid: 1`.
+In `lib/upgrade/fwtool.sh`, `fwtool_check_signature()` tests for `/usr/bin/ucert` first. When the binary is absent and `REQUIRE_IMAGE_SIGNATURE` is not 1, it returns 0 immediately without invoking `fwtool` or `usign`; the actual signature-verification code remains unreachable. In `lib/upgrade/platform.sh`, `platform_check_image()` is an empty `return 0`. The caller `/usr/libexec/validate_firmware_image` records the zero return from `fwtool_check_signature()` as `fwtool_signature: true`; the separate `fwtool_check_image()` metadata/device-match check still runs and can set `valid: 0`.
 
 A second path has the same problem: `oui-httpd`'s `upgrade.so` runs `usign -V` for the local upgrade API. When `usign` fails, `check_firmware_local()` records error 9 but still returns 0; `upgrade_local()` does not inspect that status and runs `/sbin/sysupgrade` without `-F`.
 
-As a result, the signature gate reports success without validating a signature. The fwtool metadata/device-match check (`fwtool_check_image`) still runs and requires a matching plaintext metadata trailer, but that trailer is not a signature. A QEMU run on the GL-AR300M16 rootfs confirmed that `fwtool_check_signature` and `platform_check_image` both return 0 with `ucert` absent. An authenticated administrator can therefore supply an unsigned or modified image through the local upgrade API; the image is not authenticated by the device's signing key.
+As a result, the signature gate reports success without validating a signature. The fwtool metadata/device-match check (`fwtool_check_image`) still runs and requires a matching plaintext metadata trailer, but that check is not a signature check. A QEMU run on the GL-AR300M16 rootfs confirmed that `fwtool_check_signature` and `platform_check_image` both return 0 with `ucert` absent. An authenticated administrator can therefore supply an unsigned or modified image (with a matching metadata trailer) through the local upgrade API; the image is not authenticated by the device's signing key.
 
 ## Affected Component
 
@@ -37,7 +37,7 @@ The signature verification fails open at two layers:
 
 1. **RPC layer.** `check_firmware_local()` runs `usign -V -p /etc/key-build.pub` on the uploaded image. On failure it records error 9 but returns 0. `upgrade_local()` ignores that status and invokes `/sbin/sysupgrade` without `-F`.
 2. **sysupgrade layer.** `/sbin/sysupgrade` calls `/usr/libexec/validate_firmware_image`, which calls `fwtool_check_signature()`. Because `ucert` is absent and `REQUIRE_IMAGE_SIGNATURE` is not 1, the function returns 0 before opening the image or invoking `usign`. `platform_check_image()` is an empty `return 0`.
-3. `validate_firmware_image` records those zero statuses as a passed signature test and a valid image.
+3. `validate_firmware_image` records the signature return as passed. The separate `fwtool_check_image()` metadata/device check still runs and can independently invalidate the image.
 
 ```text
 Authenticated administrator (local upgrade API)
@@ -50,8 +50,8 @@ Authenticated administrator (local upgrade API)
      fwtool_check_signature "$1"     -> returns 0 when ucert absent, flag unset
      fwtool_check_image "$1"         -> plaintext metadata/device match
      platform_check_image "$1"       -> empty return 0
-  -> json: fwtool_signature=true, valid=1
-  -> sysupgrade proceeds to the upgrade/write path
+  -> json: fwtool_signature=true; fwtool_check_image result determines valid
+  -> sysupgrade proceeds only if the metadata check passes
 ```
 
 The security requirement is that the image must carry a signature accepted by the device key, or the upgrade must be refused. The code instead treats "the signature checker is unavailable" as success. The metadata check does not repair this: it only matches an unsigned metadata trailer against the device name.

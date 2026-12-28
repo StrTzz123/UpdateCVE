@@ -41,7 +41,7 @@
 
 **Description(正文)**
 
-> GL.iNet GL-AR300M16 4.3.25, GL-MT300N-V2 4.3.18 and GL-XE300 4.3.25 (all OpenWrt 22.03.4) ship without the ucert binary and with REQUIRE_IMAGE_SIGNATURE unset, so fwtool_check_signature() in lib/upgrade/fwtool.sh returns 0 without performing any signature verification, and platform_check_image() is an empty return 0. As a result the signature gate of validate_firmware_image accepts any image, including unsigned ones, and a local upgrade can install an image that usign -V never accepted.
+> GL.iNet GL-AR300M16 4.3.25, GL-MT300N-V2 4.3.18 and GL-XE300 4.3.25 (all OpenWrt 22.03.4) ship without the ucert binary and with REQUIRE_IMAGE_SIGNATURE unset, so fwtool_check_signature() in lib/upgrade/fwtool.sh returns 0 without performing signature verification, and platform_check_image() is an empty return 0. /usr/libexec/validate_firmware_image records fwtool_signature=true, but the separate fwtool_check_image() metadata/device-match check still runs and can set valid=false. Separately, oui-httpd's upgrade.so runs usign -V, records error 9 on failure but still returns 0, and upgrade_local() runs sysupgrade without -F.
 
 **修复建议**
 

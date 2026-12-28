@@ -11,11 +11,11 @@
 
 ## 漏洞概述
 
-三份镜像都没有 `/usr/bin/ucert`,且 `REQUIRE_IMAGE_SIGNATURE` 从未被置 1。`lib/upgrade/fwtool.sh` 的 `fwtool_check_signature()` 在 `[ ! -x /usr/bin/ucert ]` 时**直接 `return 0`**,根本不会调用 `fwtool`/`usign` 验签。`lib/upgrade/platform.sh` 的 `platform_check_image()` 直接 `return 0`。因此在 `/usr/libexec/validate_firmware_image` 里,签名门对任何镜像(包括未签名镜像)都报"通过"。本地升级可以装上 `usign -V` 从未接受的镜像。
+三份镜像都没有 `/usr/bin/ucert`,且 `REQUIRE_IMAGE_SIGNATURE` 从未被置 1。`lib/upgrade/fwtool.sh` 的 `fwtool_check_signature()` 在 `[ ! -x /usr/bin/ucert ]` 时**直接 `return 0`**,根本不会调用 `fwtool`/`usign` 验签。`lib/upgrade/platform.sh` 的 `platform_check_image()` 直接 `return 0`。因此 `/usr/libexec/validate_firmware_image` 会把 `fwtool_signature` 记为 true;但独立的 `fwtool_check_image()` metadata/机型检查仍会运行,metadata 不匹配时 `valid` 仍为 0。另一方面,`oui-httpd` 的 `upgrade.so` 也会运行 `usign -V`,失败时记录错误 9 但仍返回 0,`upgrade_local()` 随后在不带 `-F` 的情况下调用 `sysupgrade`。
 
 ## English Description
 
-> The GL.iNet firmware images GL-AR300M16 4.3.25, GL-MT300N-V2 4.3.18 and GL-XE300 4.3.25 (all OpenWrt 22.03.4) ship without /usr/bin/ucert, and REQUIRE_IMAGE_SIGNATURE is never set to 1. fwtool_check_signature() in lib/upgrade/fwtool.sh returns 0 immediately when /usr/bin/ucert is absent, without ever invoking fwtool/usign signature verification; platform_check_image() in lib/upgrade/platform.sh is a bare `return 0`. As a result the signature gate of /usr/libexec/validate_firmware_image reports "pass" for any image, including unsigned ones, and a local upgrade can install an image that usign -V never accepted.
+> The GL.iNet firmware images GL-AR300M16 4.3.25, GL-MT300N-V2 4.3.18 and GL-XE300 4.3.25 (all OpenWrt 22.03.4) ship without /usr/bin/ucert, and REQUIRE_IMAGE_SIGNATURE is never set to 1. fwtool_check_signature() in lib/upgrade/fwtool.sh returns 0 immediately when /usr/bin/ucert is absent, without ever invoking fwtool/usign signature verification; platform_check_image() in lib/upgrade/platform.sh is a bare return 0. /usr/libexec/validate_firmware_image records fwtool_signature as true, but the separate fwtool_check_image() metadata/device-match check still runs and can set valid to 0. Separately, oui-httpd's upgrade.so runs usign -V, records error 9 on failure but still returns 0, and upgrade_local() then runs sysupgrade without -F.
 
 ## QEMU 全系统仿真验证
 
